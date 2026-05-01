@@ -1,0 +1,178 @@
+### ========== ПЕРЕМЕННЫЕ ==========
+@baseUrl = http://localhost:8080
+@userToken ="eyJyb2xlcyI6WyJST0xFX1VTRVIiXSwiZXhwIjoxNzc2NTk3ODYxLCJ1c2VySWQiOjUsImlhdCI6MTc3NjU5Njk2MX0.fGJ7PrBOwQeLmrfQ8BZvz6ZWkIy7BOLf_4dVhiAWaKA"
+@adminToken =
+@refreshToken =
+
+### ========== 1. РЕГИСТРАЦИЯ И АУТЕНТИФИКАЦИЯ ==========
+
+### 1.1 Регистрация обычного пользователя
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{
+  "username": "userTEST",
+  "password": "12345"
+}
+
+### 1.2 Регистрация администратора
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "adminpass"
+}
+
+### 1.3 Логин пользователя (сохраняем токены)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "userTEST",
+  "password": "12345"
+}
+
+> {%
+    client.global.set("userToken", response.body.accessToken);
+    client.global.set("refreshToken", response.body.refreshToken);
+%}
+
+### 1.4 Логин администратора
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "adminpass"
+}
+
+> {%
+    client.global.set("adminToken", response.body.accessToken);
+%}
+
+### 1.5 Получение информации о себе
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{userToken}}
+
+### 1.6 Обновление access-токена
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+> {%
+    client.global.set("userToken", response.body.accessToken);
+%}
+
+### ========== 2. РАБОТА С ПРЕСЕТАМИ ==========
+
+### 2.1 Создание пресета (параметры в query, не в JSON)
+POST {{baseUrl}}/presets?algorithmId=1&colorCount=16&isColor=true
+Authorization: Bearer eyJyb2xlcyI6WyJST0xFX1VTRVIiXSwiZXhwIjoxNzc2NTk3ODYxLCJ1c2VySWQiOjUsImlhdCI6MTc3NjU5Njk2MX0.fGJ7PrBOwQeLmrfQ8BZvz6ZWkIy7BOLf_4dVhiAWaKA
+
+
+
+### 1.4 Логин администратора
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin"
+}
+### 2.1 Создание пресета (параметры в query, не в JSON)
+POST {{baseUrl}}/presets?algorithmId=1&colorCount=32&isColor=true
+Authorization: Bearer eyJyb2xlcyI6WyJST0xFX0FETUlOIl0sImV4cCI6MTc3NjU5ODI0MywidXNlcklkIjozLCJpYXQiOjE3NzY1OTczNDN9.quhplXPDv_0dQHcomAhNjfipTIFOPgGNMiTkD_-HiO0
+
+### 2.1 Создание пресета (параметры в query, не в JSON)
+POST {{baseUrl}}/presets?algorithmId=1&colorCount=64&isColor=true
+Authorization: Bearer eyJyb2xlcyI6WyJST0xFX0FETUlOIl0sImV4cCI6MTc3NjU5ODI0MywidXNlcklkIjozLCJpYXQiOjE3NzY1OTczNDN9.quhplXPDv_0dQHcomAhNjfipTIFOPgGNMiTkD_-HiO0
+
+
+### 2.2 Получение всех пресетов (админ — все, юзер — свои)
+GET {{baseUrl}}/presets
+Authorization: Bearer eyJyb2xlcyI6WyJST0xFX1VTRVIiXSwiZXhwIjoxNzc2NTk3ODYxLCJ1c2VySWQiOjUsImlhdCI6MTc3NjU5Njk2MX0.fGJ7PrBOwQeLmrfQ8BZvz6ZWkIy7BOLf_4dVhiAWaKA
+
+### 2.3 Получение пресета по ID
+GET {{baseUrl}}/presets/2
+Authorization: Bearer eyJyb2xlcyI6WyJST0xFX1VTRVIiXSwiZXhwIjoxNzc2NTk3ODYxLCJ1c2VySWQiOjUsImlhdCI6MTc3NjU5Njk2MX0.fGJ7PrBOwQeLmrfQ8BZvz6ZWkIy7BOLf_4dVhiAWaKA
+
+### 2.4 Удаление пресета
+DELETE {{baseUrl}}/presets/4
+Authorization: Bearer eyJyb2xlcyI6WyJST0xFX1VTRVIiXSwiZXhwIjoxNzc2NTk3ODYxLCJ1c2VySWQiOjUsImlhdCI6MTc3NjU5Njk2MX0.fGJ7PrBOwQeLmrfQ8BZvz6ZWkIy7BOLf_4dVhiAWaKA
+
+### ========== 3. ЗАГРУЗКА И УПРАВЛЕНИЕ ИЗОБРАЖЕНИЯМИ ==========
+
+### 3.1 Загрузка изображения (требуется файл test.jpg в той же папке)
+POST {{baseUrl}}/images/upload
+Authorization: Bearer {{userToken}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="test.jpg"
+Content-Type: image/jpeg
+
+< ./test.jpg
+--boundary--
+
+### 3.2 Получение списка всех изображений (только для ADMIN)
+GET {{baseUrl}}/images
+Authorization: Bearer eyJyb2xlcyI6WyJST0xFX0FETUlOIl0sImV4cCI6MTc3NjU5ODI0MywidXNlcklkIjozLCJpYXQiOjE3NzY1OTczNDN9.quhplXPDv_0dQHcomAhNjfipTIFOPgGNMiTkD_-HiO0
+
+### 3.3 Получение изображений пользователя по имени
+GET {{baseUrl}}/images/user/user2
+Authorization: Bearer {{userToken}}
+
+### 3.4 Получение метаданных изображения по ID
+GET {{baseUrl}}/images/1
+Authorization: Bearer {{userToken}}
+
+### 3.5 Скачивание файла изображения
+GET {{baseUrl}}/images/1/file
+Authorization: Bearer {{userToken}}
+
+### 3.6 Удаление изображения (только для ADMIN)
+DELETE {{baseUrl}}/images/1
+Authorization: Bearer {{adminToken}}
+
+### ========== 4. ОБРАБОТКА ИЗОБРАЖЕНИЙ (если реализовано) ==========
+
+### 4.1 Обработать изображение с использованием пресета
+POST {{baseUrl}}/images/1/process?presetId=1
+Authorization: Bearer {{userToken}}
+
+### 4.2 Получить все обработанные версии для изображения
+GET {{baseUrl}}/images/1/processed
+Authorization: Bearer {{userToken}}
+
+### 4.3 Скачать обработанное изображение
+GET {{baseUrl}}/processed/1/file
+Authorization: Bearer {{userToken}}
+
+### 4.4 Получить метаданные обработанного изображения
+GET {{baseUrl}}/processed/1
+Authorization: Bearer {{userToken}}
+
+### ========== 5. ТЕСТЫ ОШИБОК ==========
+
+### 5.1 Доступ без токена (должен вернуть 401)
+GET {{baseUrl}}/images/my
+
+### 5.2 Неверный токен
+GET {{baseUrl}}/presets
+Authorization: Bearer invalid.token.here
+
+### 5.3 Попытка удалить изображение пользователем без прав ADMIN
+DELETE {{baseUrl}}/images/1
+Authorization: Bearer {{userToken}}
+
+### 5.4 Несуществующий пресет
+POST {{baseUrl}}/images/1/process?presetId=999
+Authorization: Bearer {{userToken}}
+
+### 5.5 Несуществующее изображение
+GET {{baseUrl}}/images/999
+Authorization: Bearer {{userToken}}
